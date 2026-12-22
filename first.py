@@ -327,7 +327,7 @@ def show_popup(text):
     def on_open_dashboard():
         stop_audio()
         encoded = urllib.parse.quote(text)
-        webbrowser.open(f"http://127.0.0.1:5000/?text={encoded}")
+        webbrowser.open("https://parakram-2026.onrender.com/")
         root.destroy()
 
     # --- UI Layout ---
