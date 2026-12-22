@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Multilingual Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot">🌐</div>
+        <div>
+          <h1>AI Multilingual Translator</h1>
+          <p>Indian &amp; International • Hinglish • Regional Dialects • Voice Tutor</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="selectReadToggle" class="icon-btn" title="Toggle Select-to-Read">
+          🔊 Select-to-Read: OFF
+        </button>
+        <button id="themeToggle" class="icon-btn" title="Toggle Dark / Light Mode">🌙</button>
+      </div>
+
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs">
+      <button class="tab active" data-mode="standard">Standard</button>
+      <button class="tab" data-mode="hinglish">Hinglish Mode</button>
+      <button class="tab" data-mode="regional">Translate into My Region</button>
+      <button class="tab" data-mode="multi">5-Language Output</button>
+      <button class="tab" data-mode="summarize">Summarizer</button>
+      <button class="tab" data-mode="grammar">Grammar Fix</button>
+    </nav>
+
+    <!-- Regional Dialect Pills -->
+    <div id="regionalBar" class="chip-bar hidden">
+      <span>Pick Your Region:</span>
+      <button class="chip" data-region="Punjabi">Punjabi</button>
+      <button class="chip" data-region="Bhojpuri">Bhojpuri</button>
+      <button class="chip" data-region="Haryanvi">Haryanvi</button>
+      <button class="chip" data-region="Marathi">Marathi</button>
+      <button class="chip" data-region="Rajasthani">Rajasthani</button>
+      <button class="chip" data-region="Bengali">Bengali</button>
+    </div>
+
+    <!-- Language Selector Bar -->
+    <section id="langBar" class="card lang-bar">
+      <div class="lang-picker" data-side="source">
+        <label>From</label>
+        <button id="sourceLangBtn" class="lang-btn">Auto Detect ▾</button>
+        <div id="sourceDropdown" class="dropdown hidden"></div>
+      </div>
+
+      <button id="swapBtn" class="swap-btn" title="Swap Languages">⇄</button>
+
+      <div class="lang-picker" data-side="target">
+        <label>To</label>
+        <button id="targetLangBtn" class="lang-btn">Hindi ▾</button>
+        <div id="targetDropdown" class="dropdown hidden"></div>
+      </div>
+
+      <div class="tone-wrap">
+        <label>Tone</label>
+        <select id="toneSelect">
+          <option value="natural">Natural</option>
+          <option value="formal">Formal</option>
+          <option value="informal">Informal</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Main Translator Grid -->
+    <main class="translator-grid">
+      <!-- Input Card -->
+      <section class="card pane">
+        <div class="pane-head">
+          <span id="detectedLabel" class="badge">Auto Detect</span>
+          <div class="pane-actions">
+            <button id="micBtn" class="mini-btn" title="Voice Input (Microphone)">🎤 Speak</button>
+            <button id="clearBtn" class="mini-btn" title="Clear Text">🗑 Clear</button>
+          </div>
+        </div>
+        <textarea id="sourceText" placeholder="Type, paste, or speak text here...">{{ prefill }}</textarea>
+        <div class="pane-foot">
+          <span id="charCount">0 chars</span>
+          <button id="translateBtn" class="primary-btn">✨ Translate</button>
+        </div>
+      </section>
+
+      <!-- Output Card -->
+      <section class="card pane">
+        <div class="pane-head">
+          <span id="outputLangLabel" class="badge accent">Hindi</span>
+          <div class="pane-actions">
+            <button id="favBtn" class="mini-btn" title="Save to Favorites">☆</button>
+            <button id="copyBtn" class="mini-btn" title="Copy Translation">📋 Copy</button>
+            <button id="downloadBtn" class="mini-btn" title="Download as .txt">⬇ Save</button>
+            <button id="shareBtn" class="mini-btn" title="Share">🔗 Share</button>
+          </div>
+        </div>
+
+        <div id="outputText" class="output-area" placeholder="Translation will appear here..."></div>
+        <div id="pronunciationText" class="pronunciation"></div>
+
+        <!-- Audio Controls -->
+        <div class="voice-controls">
+          <select id="voiceGender" title="Voice Gender">
+            <option value="female">Female Voice</option>
+            <option value="male">Male Voice</option>
+          </select>
+          <label class="speed-label">
+            Speed: <span id="speedVal">1.0x</span>
+            <input id="speedSlider" type="range" min="0.5" max="2.0" step="0.25" value="1.0" />
+          </label>
+          <button id="playBtn" class="mini-btn">🔊 Play</button>
+          <button id="pauseBtn" class="mini-btn">⏸ Pause/Resume</button>
+          <button id="replayBtn" class="mini-btn">↻ Replay</button>
+          <button id="wordByWordBtn" class="mini-btn">🔤 Word-by-Word</button>
+        </div>
+
+        <div class="pane-foot">
+          <button id="explainBtn" class="secondary-btn">🧠 AI Explanation</button>
+          <button id="explainVoiceBtn" class="secondary-btn">🎧 Explain in Voice</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Multi-Language 5x Output Card -->
+    <section id="multiSection" class="card hidden">
+      <h3>5-Language Simultaneous Output</h3>
+      <div class="multi-pickers">
+        <select class="multi-lang"></select>
+        <select class="multi-lang"></select>
+        <select class="multi-lang"></select>
+        <select class="multi-lang"></select>
+        <select class="multi-lang"></select>
+      </div>
+      <div id="multiResults" class="multi-grid"></div>
+    </section>
+
+    <!-- AI Explanation Section -->
+    <section id="explanationSection" class="card hidden">
+      <h3>AI Teacher Breakdown</h3>
+      <div id="explanationContent" class="explain-grid"></div>
+    </section>
+
+    <!-- History & Favorites -->
+    <section class="dashboard-bottom">
+      <div class="card">
+        <div class="pane-head">
+          <h3>History</h3>
+          <button id="clearHistoryBtn" class="mini-btn">Clear</button>
+        </div>
+        <div id="historyList" class="list-box"></div>
+      </div>
+      <div class="card">
+        <div class="pane-head">
+          <h3>Favorites</h3>
+        </div>
+        <div id="favList" class="list-box"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <audio id="ttsPlayer"></audio>
+
+  <script>
+    window.__LANGUAGES__ = {{ languages | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
