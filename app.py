@@ -275,6 +275,31 @@ def hotkey_toggle():
             return jsonify({"error": "first.py not found in the same folder as app.py"}), 404
         hotkey_process = subprocess.Popen([sys.executable, script_path])
         return jsonify({"running": True})
+from datetime import datetime
+from flask import request, jsonify
+
+def _append_log(filename, text, timestamp):
+    if text and text.strip():
+        with open(filename, "a", encoding="utf-8") as f:
+            f.write(f"[{timestamp}]\n{text.strip()}\n---\n")
+
+@app.route("/api/sync", methods=["POST"])
+def api_sync():
+    data = request.get_json(silent=True) or {}
+    timestamp = data.get("timestamp") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    synced = []
+    if data.get("selected_text"):
+        _append_log("word_bank.txt", data["selected_text"], timestamp)
+        synced.append("word_bank.txt")
+    if data.get("translated"):
+        _append_log("wordtext.txt", data["translated"], timestamp)
+        synced.append("wordtext.txt")
+    if data.get("simple"):
+        _append_log("simple_versions.txt", data["simple"], timestamp)
+        synced.append("simple_versions.txt")
+
+    return jsonify({"status": "ok", "timestamp": timestamp, "synced": synced})
 
 
 

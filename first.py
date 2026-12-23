@@ -178,18 +178,26 @@ def save_all_to_files(selected_text, saved_outputs, output_box):
 
 def ask_gemini(prompt):
     if not GEMINI_API_KEY:
-        return "Add your GEMINI_API_KEY in .env or at the top of 1.py to enable AI features."
+        return "Add your GEMINI_API_KEY at the top of the script to enable AI explanations."
     try:
         from google import genai
         client = genai.Client(api_key=GEMINI_API_KEY)
 
+        # आज की लाइव तारीख़ और समय निकालकर AI को बताओ
+        now_str = datetime.now().strftime("%A, %d %B %Y, %I:%M %p")
+        system_context = (
+            f"Important: Today's exact current date and time is {now_str}. "
+            f"The current year is {datetime.now().year}. Always answer using this current date and year.\n\n"
+        )
+        full_prompt = system_context + prompt
+
         for attempt in range(3):
             try:
                 response = client.models.generate_content(
-                    model=MODEL_NAME,
-                    contents=prompt
+                    model="gemini-3.5-flash-lite",
+                    contents=full_prompt
                 )
-                return clean_text(response.text)   # <--- REPLACE THIS LINE
+                return response.text
             except Exception as e:
                 if "503" in str(e) and attempt < 2:
                     time.sleep(2)
